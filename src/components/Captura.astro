@@ -1,0 +1,66 @@
+---
+import { getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+type Props = NonNullable<CollectionEntry<'projetos'>['data']['captura']>;
+
+const { descricao, escura, clara, escuraCelular, claraCelular } = Astro.props;
+
+const CELULAR = '(max-width: 720px)';
+
+/** No celular entra um recorte ampliado, porque a tela inteira ficaria ilegível. */
+async function preparar(tema: string, tela: ImageMetadata, recorte: ImageMetadata) {
+  const [celular, computador, reserva] = await Promise.all([
+    getImage({ src: recorte, format: 'avif', widths: [360, 720, 1080] }),
+    getImage({ src: tela, format: 'avif', widths: [840, 1260, 1680] }),
+    getImage({ src: tela, format: 'webp', width: 1260 }),
+  ]);
+  return { tema, tela, recorte, celular, computador, reserva };
+}
+
+const versoes = await Promise.all([
+  preparar('escuro', escura, escuraCelular),
+  preparar('claro', clara, claraCelular),
+]);
+---
+
+{versoes.map(({ tema, tela, recorte, celular, computador, reserva }) => (
+  <picture data-versao={tema}>
+    <source
+      media={CELULAR}
+      type="image/avif"
+      srcset={celular.srcSet.attribute}
+      sizes="calc(100vw - 56px)"
+      width={recorte.width}
+      height={recorte.height}
+    />
+    <source
+      type="image/avif"
+      srcset={computador.srcSet.attribute}
+      sizes="(max-width: 920px) calc(100vw - 90px), 834px"
+    />
+    <img
+      src={reserva.src}
+      alt={descricao}
+      width={tela.width}
+      height={tela.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+))}
+
+<style>
+  img {
+    width: 100%;
+    margin-top: 20px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+
+  /* Imagem adiada e escondida não é baixada: só vem a do tema em uso. */
+  :global([data-tema='escuro']) [data-versao='claro'],
+  :global([data-tema='claro']) [data-versao='escuro'] {
+    display: none;
+  }
+</style>

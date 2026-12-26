@@ -1,0 +1,40 @@
+---
+interface Props {
+  id: string;
+  titulo: string;
+}
+
+const { id, titulo } = Astro.props;
+---
+
+<section id={id} aria-labelledby={`titulo-${id}`}>
+  <h2 id={`titulo-${id}`}>
+    <span aria-hidden="true">
+      <span class="apoio">&gt;</span> /{id}
+    </span>
+    <span class="so-leitor">{titulo}</span>
+  </h2>
+  <slot />
+</section>
+
+<style>
+  section {
+    margin-top: 52px;
+  }
+
+  h2 {
+    padding: 9px 16px;
+    border-radius: 3px;
+    background: var(--painel);
+  }
+
+  section:target h2 {
+    animation: chegada 0.7s ease-out;
+  }
+
+  @keyframes chegada {
+    from {
+      background: color-mix(in srgb, var(--destaque) 35%, var(--fundo));
+    }
+  }
+</style>

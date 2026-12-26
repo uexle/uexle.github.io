@@ -1,0 +1,126 @@
+---
+import { aplicarRegra, destacarGrupos, destacarMarcadores } from '../lib/regra.ts';
+import Trechos from './Trechos.astro';
+
+interface Props {
+  endereco: string;
+  regra: string;
+  destino: string;
+}
+
+const { endereco, regra, destino } = Astro.props;
+const resultado = aplicarRegra(endereco, regra, destino);
+if (!resultado) throw new Error(`O endereço do exemplo não combina com a regra: ${endereco}`);
+---
+
+<exemplo-de-regra data-regra={regra} data-destino={destino}>
+  <label>
+    <span class="apoio">página</span>
+    <input
+      type="text"
+      inputmode="url"
+      value={endereco}
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      readonly
+    />
+  </label>
+  <div>
+    <span class="apoio">regra</span>
+    <span>
+      <Trechos trechos={destacarGrupos(regra)} />
+    </span>
+  </div>
+  <div>
+    <span class="apoio">destino</span>
+    <span>
+      <Trechos trechos={destacarMarcadores(destino)} />
+    </span>
+  </div>
+  <div>
+    <span class="apoio">abre</span>
+    <output>
+      <Trechos trechos={resultado} />
+    </output>
+  </div>
+</exemplo-de-regra>
+
+<script>
+  import { aplicarRegra } from '../lib/regra.ts';
+
+  class ExemploDeRegra extends HTMLElement {
+    connectedCallback() {
+      const campo = this.querySelector('input')!;
+      const saida = this.querySelector('output')!;
+      const { regra = '', destino = '' } = this.dataset;
+
+      campo.readOnly = false;
+      campo.addEventListener('input', () => {
+        const trechos = aplicarRegra(campo.value, regra, destino);
+        saida.classList.toggle('erro', !trechos);
+        saida.replaceChildren(
+          ...(trechos?.map(({ texto, destaque }) => {
+            if (!destaque) return texto;
+            const marca = document.createElement('mark');
+            marca.textContent = texto;
+            return marca;
+          }) ?? ['a regra não reconhece este endereço']),
+        );
+      });
+    }
+  }
+
+  customElements.define('exemplo-de-regra', ExemploDeRegra);
+</script>
+
+<style>
+  exemplo-de-regra {
+    display: grid;
+    gap: 6px;
+    margin-top: 20px;
+    padding: 16px 18px;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+
+  label,
+  div {
+    display: grid;
+    grid-template-columns: 10ch 1fr;
+    gap: 0 16px;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+
+  input {
+    width: 100%;
+    min-height: 42px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--apoio);
+    border-radius: 0;
+    outline: 0;
+    background: none;
+  }
+
+  input:focus {
+    border-color: var(--destaque);
+    box-shadow: 0 1px var(--destaque);
+  }
+
+  .erro {
+    color: var(--resta);
+  }
+
+  @media (max-width: 720px) {
+    exemplo-de-regra {
+      padding: 14px;
+    }
+
+    label,
+    div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

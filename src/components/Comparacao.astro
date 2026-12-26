@@ -1,0 +1,48 @@
+---
+interface Props {
+  antes: string[];
+  depois: string[];
+}
+
+const { antes, depois } = Astro.props;
+const linhas = [
+  ...antes.map((texto) => ({ texto, sinal: '-', nome: 'Antes', classe: 'antes' })),
+  ...depois.map((texto) => ({ texto, sinal: '+', nome: 'Depois', classe: 'depois' })),
+];
+---
+
+<ul>
+  {linhas.map(({ texto, sinal, nome, classe }) => (
+    <li class={classe}>
+      <span aria-hidden="true">{sinal}</span>
+      <span>
+        <span class="so-leitor">{nome}: </span>
+        {texto}
+      </span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    margin-top: 20px;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 3ch 1fr;
+    padding: 6px 14px;
+  }
+
+  .antes {
+    background: var(--resta-fundo);
+    color: var(--resta);
+  }
+
+  .depois {
+    background: var(--soma-fundo);
+    color: var(--soma);
+  }
+</style>

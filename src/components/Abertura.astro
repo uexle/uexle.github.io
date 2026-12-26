@@ -1,0 +1,130 @@
+---
+import { ARQUIVO_PDF, ARQUIVO_TEXTO, perfil } from '../data/perfil.ts';
+import Letreiro from './Letreiro.astro';
+---
+
+<header id="contato">
+  <span class="endereco apoio" aria-hidden="true">
+    {Astro.site?.host}
+  </span>
+  <div class="nome">
+    <Letreiro />
+    <h1>{perfil.nome}</h1>
+    <p>{perfil.cargo}</p>
+    <p class="apoio">{perfil.local}</p>
+  </div>
+  <dl>
+    <div>
+      <dt>email</dt>
+      <dd>
+        <a href={`mailto:${perfil.email}`}>{perfil.email}</a>
+      </dd>
+    </div>
+    <div>
+      <dt>linkedin</dt>
+      <dd>
+        <a href={perfil.linkedin.url}>{perfil.linkedin.usuario}</a>
+      </dd>
+    </div>
+    <div>
+      <dt>github</dt>
+      <dd>
+        <a href={perfil.github.url}>{perfil.github.usuario}</a>
+      </dd>
+    </div>
+    <div>
+      <dt>currículo</dt>
+      <dd class="arquivos">
+        <a id="baixar-pdf" href={ARQUIVO_PDF} download>
+          PDF
+        </a>
+        <a href={ARQUIVO_TEXTO}>texto puro</a>
+      </dd>
+    </div>
+  </dl>
+</header>
+
+<style>
+  header {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr minmax(max-content, 1.15fr);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio);
+  }
+
+  .endereco {
+    position: absolute;
+    top: -0.85em;
+    left: 16px;
+    padding-inline: 8px;
+    background: var(--fundo);
+  }
+
+  .nome,
+  dl {
+    padding: 36px 32px 32px;
+  }
+
+  h1 {
+    margin-top: 26px;
+  }
+
+  dl {
+    display: grid;
+    align-content: center;
+    gap: 14px;
+    border-left: 1px solid var(--linha);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: 11ch 1fr;
+  }
+
+  dt {
+    color: var(--apoio);
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+  }
+
+  .arquivos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  @media (max-width: 767px) {
+    header {
+      grid-template-columns: 1fr;
+    }
+
+    .nome,
+    dl {
+      padding: 28px 18px 24px;
+    }
+
+    dl {
+      border-top: 1px solid var(--linha);
+      border-left: 0;
+    }
+  }
+
+  @media (max-width: 480px) {
+    dl {
+      font-size: 0.9375rem;
+    }
+
+    dl div {
+      grid-template-columns: 10ch 1fr;
+    }
+  }
+
+  @media (max-width: 385px) {
+    dl div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

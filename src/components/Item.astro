@@ -1,0 +1,65 @@
+---
+interface Props {
+  titulo?: string;
+  periodo?: string;
+  resumo?: string;
+  ativo?: boolean;
+}
+
+const { titulo, periodo, resumo, ativo = false } = Astro.props;
+---
+
+<div class:list={['item', { ativo }]}>
+  {titulo && (
+    <div class="topo">
+      <h3>{titulo}</h3>
+      {periodo && <span class="apoio">{periodo}</span>}
+    </div>
+  )}
+  {resumo && <p class="resumo apoio">{resumo}</p>}
+  <slot />
+</div>
+
+<style>
+  .item {
+    position: relative;
+    margin-top: 24px;
+    padding-left: var(--recuo);
+  }
+
+  .item::before {
+    content: '';
+    position: absolute;
+    top: 0.56em;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--apoio);
+  }
+
+  .ativo::before {
+    background: var(--ativo);
+  }
+
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 24px;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .resumo {
+    margin-top: 2px;
+  }
+
+  .item > :global(p) {
+    max-width: 72ch;
+    text-wrap: pretty;
+  }
+</style>

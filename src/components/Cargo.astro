@@ -1,0 +1,47 @@
+---
+import type { Cargo } from '../data/experiencia.ts';
+
+type Props = Cargo;
+
+const { titulo, periodo, texto } = Astro.props;
+---
+
+<div class="cargo">
+  <div class="topo">
+    <h4>{titulo}</h4>
+    {periodo && <span class="apoio">{periodo}</span>}
+  </div>
+  <p class="apoio">{texto}</p>
+</div>
+
+<style>
+  .cargo {
+    position: relative;
+    margin-top: 14px;
+    padding-left: var(--recuo);
+  }
+
+  .cargo::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 0.9em;
+    border: solid var(--apoio);
+    border-width: 0 0 1px 1px;
+  }
+
+  .topo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 24px;
+  }
+
+  p {
+    max-width: 72ch;
+    margin-top: 4px;
+    text-wrap: pretty;
+  }
+</style>

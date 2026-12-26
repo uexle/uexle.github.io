@@ -1,0 +1,20 @@
+---
+import { letreiro } from '../lib/letreiro.ts';
+
+const { texto, destaque, largura, altura } = letreiro('weslei');
+---
+
+<svg viewBox={`0 0 ${largura} ${altura}`} aria-hidden="true">
+  <path d={texto} fill="currentColor"></path>
+  <path class="destaque" d={destaque}></path>
+</svg>
+
+<style>
+  svg {
+    width: 216px;
+  }
+
+  .destaque {
+    fill: var(--destaque);
+  }
+</style>

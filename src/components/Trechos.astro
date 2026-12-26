@@ -1,0 +1,11 @@
+---
+import type { Trecho } from '../lib/regra.ts';
+
+interface Props {
+  trechos: Trecho[];
+}
+
+const { trechos } = Astro.props;
+---
+
+{trechos.map(({ texto, destaque }) => (destaque ? <mark>{texto}</mark> : texto))}

@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Página não encontrada" oculta>
+  <main class="coluna">
+    <p>
+      <span class="apoio">&gt;</span> abrir <span id="caminho">página</span>
+    </p>
+    <h1>abrir: página não encontrada</h1>
+    <p>
+      <a href="/">voltar ao início</a>
+    </p>
+  </main>
+</Base>
+
+<script>
+  document.querySelector('#caminho')!.textContent = decodeURI(location.pathname);
+</script>
+
+<style>
+  main {
+    display: grid;
+    align-content: center;
+    gap: 14px;
+    min-height: 100svh;
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    color: var(--resta);
+  }
+</style>

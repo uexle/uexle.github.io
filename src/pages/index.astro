@@ -1,0 +1,64 @@
+---
+import Abertura from '../components/Abertura.astro';
+import Cargo from '../components/Cargo.astro';
+import Item from '../components/Item.astro';
+import Projeto from '../components/Projeto.astro';
+import Prompt from '../components/Prompt.astro';
+import Secao from '../components/Secao.astro';
+import { experiencias } from '../data/experiencia.ts';
+import { perfil } from '../data/perfil.ts';
+import Base from '../layouts/Base.astro';
+import { listarProjetos } from '../lib/projetos.ts';
+
+const projetos = await listarProjetos();
+---
+
+<Base titulo={`${perfil.nome} | ${perfil.cargo}`}>
+  <main class="coluna">
+    <Abertura />
+
+    <Secao id="sobre" titulo="Sobre">
+      <Item>
+        {perfil.sobre.map((paragrafo) => (
+          <p class="paragrafo">{paragrafo}</p>
+        ))}
+      </Item>
+    </Secao>
+
+    <Secao id="experiencia" titulo="Experiência">
+      {experiencias.map(({ empresa, periodo, atual, cargos }) => (
+        <Item titulo={empresa} periodo={periodo} ativo={atual}>
+          {cargos.map((cargo) => (
+            <Cargo {...cargo} />
+          ))}
+        </Item>
+      ))}
+    </Secao>
+
+    <Secao id="projetos" titulo="Projetos">
+      {projetos.map((projeto) => (
+        <Projeto projeto={projeto} />
+      ))}
+    </Secao>
+
+    <Secao id="formacao" titulo="Formação">
+      <Item
+        titulo={perfil.formacao.curso}
+        periodo={perfil.formacao.periodo}
+        resumo={perfil.formacao.descricao}
+      />
+      <Item titulo="Idiomas" resumo={perfil.idiomas} />
+    </Secao>
+  </main>
+  <Prompt />
+</Base>
+
+<style>
+  main {
+    padding-block: 52px 64px;
+  }
+
+  .paragrafo + .paragrafo {
+    margin-top: 12px;
+  }
+</style>

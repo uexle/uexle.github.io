@@ -1,0 +1,69 @@
+---
+import { Font } from 'astro:assets';
+import { perfil } from '../data/perfil.ts';
+import { CORES_DO_NAVEGADOR, SCRIPT_INICIAL } from '../lib/tema.ts';
+import '../styles/global.css';
+
+interface Props {
+  titulo: string;
+  descricao?: string;
+  /** Fora dos buscadores: página de erro e versão para impressão. */
+  oculta?: boolean;
+  /** Ignora a preferência salva e mantém este tema. */
+  temaFixo?: keyof typeof CORES_DO_NAVEGADOR;
+}
+
+const { titulo, descricao = perfil.descricao, oculta = false, temaFixo } = Astro.props;
+const tema = temaFixo ?? 'escuro';
+const endereco = new URL(Astro.url.pathname, Astro.site).href;
+const imagem = new URL('/og.png', Astro.site).href;
+
+const pessoa = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: perfil.nome,
+  alternateName: perfil.nomeCompleto,
+  jobTitle: perfil.cargo,
+  worksFor: { '@type': 'Organization', name: perfil.empresa },
+  address: { '@type': 'PostalAddress', addressRegion: perfil.local, addressCountry: 'BR' },
+  email: `mailto:${perfil.email}`,
+  url: Astro.site?.href,
+  sameAs: [perfil.linkedin.url, perfil.github.url],
+};
+---
+
+<!doctype html>
+<html lang="pt-BR" data-tema={tema} data-tema-fixo={temaFixo}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <meta name="theme-color" content={CORES_DO_NAVEGADOR[tema]} />
+    <script is:inline set:html={SCRIPT_INICIAL} />
+    <Font cssVariable="--fonte" preload />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {oculta ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <link rel="canonical" href={endereco} />
+        <meta property="og:type" content="profile" />
+        <meta property="og:locale" content="pt_BR" />
+        <meta property="og:title" content={titulo} />
+        <meta property="og:description" content={descricao} />
+        <meta property="og:url" content={endereco} />
+        <meta property="og:image" content={imagem} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={`${perfil.nome}, ${perfil.cargo}`} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(pessoa)} />
+      </>
+    )}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,157 @@
+---
+import { comandos } from '../lib/comandos.ts';
+
+const atualizacao = new Date().toLocaleDateString('pt-BR', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'America/Sao_Paulo',
+});
+---
+
+<nav class="prompt" id="prompt" aria-label="Comandos">
+  <div class="coluna">
+    <div id="menu" role="listbox" aria-label="Comandos disponíveis" hidden>
+      {comandos.map(({ nome, descricao }) => (
+        <div
+          role="option"
+          id={`comando-${nome.slice(1)}`}
+          data-comando={nome}
+          aria-selected="false"
+        >
+          <span>{nome}</span>
+          <span class="descricao">{descricao}</span>
+        </div>
+      ))}
+    </div>
+    <form>
+      <input
+        type="text"
+        role="combobox"
+        aria-label="Ir para uma seção"
+        aria-controls="menu"
+        aria-expanded="false"
+        aria-autocomplete="list"
+        placeholder="Digite / para navegar"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
+    </form>
+    <div class="estado">
+      <span>
+        <span id="lugar">~/weslei</span>
+        <span id="aviso" role="status"></span>
+      </span>
+      <span class="atualizacao">Atualizado em {atualizacao}</span>
+    </div>
+  </div>
+</nav>
+
+<script>
+  import '../scripts/prompt.ts';
+</script>
+
+<style>
+  .prompt {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    background: var(--fundo);
+  }
+
+  /* Sem JavaScript o prompt não faria nada, e a página já mostra tudo. */
+  :global(html:not([data-js])) .prompt {
+    display: none;
+  }
+
+  #menu {
+    padding-block: 8px;
+  }
+
+  [role='option'] {
+    display: grid;
+    grid-template-columns: 15ch 1fr;
+    align-items: center;
+    min-height: 36px;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .descricao {
+    color: var(--apoio);
+  }
+
+  [role='option']:hover {
+    background: var(--painel);
+  }
+
+  [role='option'][aria-selected='true'],
+  [role='option'][aria-selected='true'] .descricao {
+    background: var(--destaque);
+    color: var(--fundo);
+  }
+
+  form {
+    display: flex;
+    gap: 1.2ch;
+    align-items: center;
+    border-block: 1px solid var(--linha);
+  }
+
+  form::before {
+    content: '>';
+  }
+
+  form:focus-within {
+    border-color: var(--destaque);
+  }
+
+  input {
+    flex: 1;
+    height: 50px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    caret-color: var(--destaque);
+  }
+
+  input::placeholder {
+    color: var(--apoio);
+    opacity: 1;
+  }
+
+  .estado {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 9px 14px;
+    color: var(--apoio);
+    font-size: 0.875rem;
+  }
+
+  #lugar:has(+ #aviso:not(:empty)) {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .atualizacao {
+      display: none;
+    }
+  }
+
+  /* Celular deitado: o prompt fixo tomaria boa parte da tela. */
+  @media (max-height: 430px) {
+    .prompt {
+      position: static;
+    }
+  }
+
+  @media print {
+    .prompt {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import { mao } from '../ink/desenho.mjs';
+---
+<svg class="braco" aria-hidden="true"><path class="manga" fill="none" stroke="#111" /><g class="mao" set:html={mao(5.5)} /></svg>
+<style>
+  .braco { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; z-index: 2; }
+</style>
+<script>
+  // O braço entra pela borda direita da tela e aponta para a seção que está sendo lida.
+  const page = document.querySelector<HTMLElement>('.page')!;
+  const sleeve = document.querySelector<SVGPathElement>('.manga')!;
+  const hand = document.querySelector<SVGGElement>('.mao')!;
+  const targets = [...document.querySelectorAll<HTMLElement>('[data-aponta]')];
+  const wide = matchMedia('(min-width: 960px)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let ys: number[] = [], edge = 0, now = 0, next = 0, out = 0, y = 0, wob = 0, wv = 0, last = 0, running = false;
+
+  function measure() {
+    const p = page.getBoundingClientRect();
+    edge = document.documentElement.clientWidth - p.left;
+    ys = targets.map((t) => { const r = t.getBoundingClientRect(); return r.top - p.top + Math.min(r.height / 2, 22); });
+    aim(); y = ys[now]; if (still.matches) out = 1;
+    draw(); wake();
+  }
+  function aim() {
+    const line = innerHeight * 0.8 - page.getBoundingClientRect().top;
+    next = 0;
+    ys.forEach((t, i) => { if (t < line) next = i; });
+    if (innerHeight + scrollY > document.documentElement.scrollHeight - 40) next = ys.length - 1;
+    if (still.matches) { now = next; y = ys[now]; draw(); }
+  }
+  function draw() {
+    const k = wide.matches ? 0.5 : 0.34, reach = wide.matches ? edge - page.clientWidth + 74 : 14;
+    const x = edge + 110 - (110 + reach) * out, end = edge + 60, drop = wide.matches ? 96 : 34;
+    sleeve.setAttribute('d', `M${x + 4} ${y}C${x + (end - x) * 0.45} ${y - 2 + wob} ${x + (end - x) * 0.5} ${y + drop * 0.35 - wob} ${end} ${y + drop}`);
+    sleeve.setAttribute('stroke-width', String(34 * k));
+    hand.setAttribute('transform', `translate(${x} ${y + wob * 0.2}) rotate(${wob * 0.35}) scale(${k})`);
+  }
+  const visible = () => { const r = page.getBoundingClientRect().top + ys[now]; return r > -60 && r < innerHeight * 0.92; };
+  function tick(t: number) {
+    const dt = Math.min(2, (t - last) / 16.7 || 1); last = t;
+    const goal = now === next && visible() ? 1 : 0, before = out;
+    out += (goal - out) * (goal ? 0.11 : 0.22) * dt;
+    if (!goal && out < 0.02) { out = 0; now = next; y = ys[now]; }
+    wv += ((out - before) * 60 - wob * 0.18) * dt; wv *= Math.pow(0.8, dt); wob += wv * dt;
+    draw();
+    const want = now === next && visible() ? 1 : 0;
+    if (now !== next || Math.abs(want - out) > 0.002 || Math.abs(wob) + Math.abs(wv) > 0.05) requestAnimationFrame(tick);
+    else { out = want; wob = wv = 0; draw(); running = false; }
+  }
+  function wake() { if (!still.matches && !running) { running = true; last = performance.now(); requestAnimationFrame(tick); } }
+
+  addEventListener('scroll', () => { aim(); wake(); }, { passive: true });
+  new ResizeObserver(measure).observe(page);
+  document.fonts.ready.then(measure);
+</script>

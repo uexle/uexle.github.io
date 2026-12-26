@@ -1,0 +1,18 @@
+---
+const { base = '' } = Astro.props;
+---
+<header class="topo">
+  <a class="nome serif" href="/">Weslei de Carvalho</a>
+  <nav aria-label="Principal">
+    <a class="link" href={`${base}#projeto`}>Projeto</a>
+    <a class="link" href={`${base}#experiencia`}>Experiência</a>
+    <a class="link" href={`${base}#contato`}>Contato</a>
+  </nav>
+</header>
+<style>
+  .topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; padding: 28px 0; margin-right: calc(-1 * var(--lane)); }
+  .nome { color: inherit; text-decoration: none; font-size: 21px; font-weight: 400; letter-spacing: -.01em; }
+  nav { display: flex; gap: 24px; font-size: 16px; }
+  nav .link { background-size: 24px 0; }
+  nav .link:hover, nav .link:focus-visible { background-size: 24px 6px; }
+</style>

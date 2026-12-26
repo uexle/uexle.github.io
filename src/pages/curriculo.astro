@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { links, resumo, experiencia, formacao, idiomas, interesses } from '../dados.mjs';
+---
+<Base titulo="Currículo de Weslei de Carvalho Vianna" descricao="Currículo de Weslei de Carvalho Vianna, desenvolvedor full stack." noindex>
+  <main>
+    <h1>Weslei de Carvalho Vianna</h1>
+    <p>Desenvolvedor full stack. Paracambi, Rio de Janeiro</p>
+    <p class="c"><a href={`mailto:${links.email}`}>{links.email}</a><a href={links.linkedin}>linkedin.com/in/weslei-carvalho</a><a href={links.github}>github.com/uexle</a></p>
+    <p class="r">{resumo}</p>
+    <h2>Experiência</h2>
+    {experiencia.map((e) => e.cargos.map((c) => <section><p class="q">{c.quando}</p><div><h3>{c.cargo}, {e.empresa}</h3><p>{c.texto}</p></div></section>))}
+    <h2>Projeto</h2>
+    <section><p class="q">2026</p><div><h3>Conectar</h3><p>Plataforma em Ruby on Rails, com código aberto, em que organizações modelam tabelas no navegador, administram registros e recebem uma API REST. Trabalho de conclusão de curso. <a href={links.conectar}>github.com/uexle/conectar</a></p></div></section>
+    <h2>Formação</h2>
+    {formacao.map(([q, t, o]) => <section><p class="q">{q}</p><div><h3>{t}</h3><p>{o}</p></div></section>)}
+    <h2>Idiomas e interesses</h2>
+    <p>{idiomas}. {interesses}.</p>
+  </main>
+</Base>
+<style>
+  @page { size: A4; margin: 15mm 17mm; }
+  main { max-width: 720px; margin: auto; padding: 32px 20px; font-size: 14px; line-height: 1.5; }
+  h1 { font-size: 34px; margin-bottom: 6px; } h2 { font-size: 20px; margin: 20px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 14px; } a { color: var(--red); text-decoration: none; }
+  .c { display: flex; flex-wrap: wrap; gap: 4px 20px; } .r { margin-top: 14px; }
+  section { display: grid; grid-template-columns: 100px 1fr; gap: 16px; margin-bottom: 10px; break-inside: avoid; } .q { color: var(--soft); }
+  @media print { main { padding: 0; max-width: none; font-size: 12.5px; } h3 { font-size: 12.5px; } }
+</style>

@@ -1,0 +1,32 @@
+---
+import { cabeca, telefone, monitor, personagem } from '../ink/desenho.mjs';
+const opcoes = {
+  rosto: ['110 -12 330 370', cabeca, 'Rosto de Weslei com cabelo cacheado'],
+  telefone: ['60 0 400 400', telefone, 'Telefone antigo com rosto no disco'],
+  monitor: ['92 -26 330 392', monitor, 'Monitor antigo com rosto e cabelo cacheado'],
+  corpo: ['36 -12 420 695', personagem, 'Weslei com corpo de telefone antigo'],
+};
+const { tipo = 'telefone' } = Astro.props;
+const [viewBox, desenhar, texto] = opcoes[tipo];
+---
+<svg class={`personagem ${tipo}`} viewBox={viewBox} role="img" aria-label={`${texto}, em estilo de animação dos anos 1930`} set:html={desenhar(tipo)} />
+<style is:global>
+  .personagem { overflow: visible; }
+  .personagem .cabeca { transform-box: fill-box; transform-origin: 50% 90%; }
+</style>
+<script>
+  // O rosto acompanha o cursor.
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  addEventListener('pointermove', (e) => {
+    if (still.matches || e.pointerType !== 'mouse') return;
+    document.querySelectorAll<SVGSVGElement>('.personagem').forEach((s) => {
+      const r = s.getBoundingClientRect();
+      if (!r.width) return;
+      const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height * 0.5;
+      const l = Math.hypot(dx, dy) || 1, m = Math.min(1, l / 260), x = (dx / l) * m, y = (dy / l) * m;
+      s.querySelectorAll('.pupila').forEach((p) => p.setAttribute('transform', `translate(${(x * 9 + 5).toFixed(1)} ${(y * 13 - 5).toFixed(1)})`));
+      s.querySelector('.rosto')?.setAttribute('transform', `translate(${(x * 5).toFixed(1)} ${(y * 4).toFixed(1)})`);
+      s.querySelector<SVGGElement>('.cabeca')!.style.transform = `rotate(${(x * 3).toFixed(1)}deg)`;
+    });
+  }, { passive: true });
+</script>

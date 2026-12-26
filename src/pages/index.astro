@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Topo from '../components/Topo.astro';
+import Personagem from '../components/Personagem.astro';
+import Braco from '../components/Braco.astro';
+import tela from '../assets/conectar-tela.png';
+import { links, resumo, experiencia, formacao, idiomas, interesses } from '../dados.mjs';
+const ficha = [
+  ['O que faz', 'Modela tabelas no navegador, publica e gera a API REST'],
+  ['Acesso', 'Permissões por papel e histórico de alterações'],
+  ['Dados', 'Um banco SQLite isolado para cada organização'],
+  ['Feito com', 'Ruby on Rails, Hotwire e Tailwind'],
+  ['Situação', 'Versão 1.0 lançada em novembro de 2026, código aberto'],
+];
+---
+<Base titulo="Weslei de Carvalho, desenvolvedor full stack" descricao="Desenvolvedor full stack na V360. Projetos, experiência e contato.">
+  <div class="page">
+    <Topo />
+    <main>
+      <section class="hero">
+        <div>
+          <h1>Oi, eu sou o Weslei. Faço sistemas conversarem.</h1>
+          <p class="lead">Desenvolvedor full stack na V360, com foco em integrações. Moro em Paracambi, no Rio de Janeiro.</p>
+          <div class="row">
+            <a class="btn" href={links.pdf} download>Baixar currículo</a>
+            <a class="link" href={links.linkedin}>LinkedIn</a>
+            <a class="link" href={links.github}>GitHub</a>
+          </div>
+        </div>
+        <Personagem />
+      </section>
+
+      <section id="projeto" class="projeto">
+        <a class="tela" href={links.conectar}><Image src={tela} alt="Tela do Conectar com as tabelas do projeto Suporte e as relações entre elas" widths={[640, 1100, 1600]} sizes="(min-width: 960px) 640px, 92vw" /></a>
+        <div>
+          <img src="/conectar.svg" alt="Conectar" class="marca" />
+          <h2 data-aponta>Do modelo de dados à API, sem escrever backend</h2>
+          <p class="soft">Meu trabalho de conclusão de curso virou uma plataforma que organizações podem usar para criar os próprios sistemas de dados.</p>
+          <dl>{ficha.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+          <div class="row">
+            <a class="link" href={links.conectar}>Ver código</a>
+            <a class="link" href={links.demo}>Assistir à demonstração</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="experiencia" class="cv">
+        <h2 data-aponta>Experiência</h2>
+        <p class="serif abre">{resumo}</p>
+        {experiencia.map((e) => (
+          <Fragment>
+            <h3 class="empresa">{e.empresa}</h3>
+            <ol>{e.cargos.map((c) => <li><p class="quando">{c.quando}</p><h4>{c.cargo}</h4><p class="soft">{c.texto}</p></li>)}</ol>
+          </Fragment>
+        ))}
+        <h3 class="empresa">Formação</h3>
+        <ol>{formacao.map(([q, t, o]) => <li><p class="quando">{q}</p><h4>{t}</h4><p class="soft">{o}</p></li>)}</ol>
+        <h3 class="empresa">Idiomas</h3><p class="linha">{idiomas}</p>
+        <h3 class="empresa">Interesses</h3><p class="linha">{interesses}</p>
+      </section>
+
+      <section id="contato" class="contato">
+        <h2 data-aponta>Quer conversar?</h2>
+        <p><a class="serif email" href={`mailto:${links.email}`}>{links.email}</a></p>
+        <div class="row"><a class="link" href={links.linkedin}>LinkedIn</a><a class="link" href={links.github}>GitHub</a></div>
+      </section>
+    </main>
+    <Braco />
+  </div>
+</Base>
+<style>
+  section { scroll-margin-top: 32px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px 72px; padding: 56px 0 120px; }
+  .lead { max-width: 34em; margin: 26px 0 32px; font-size: 19px; color: var(--soft); }
+  .hero { margin-right: calc(-1 * var(--lane)); }
+  .hero :global(.personagem) { width: 300px; }
+  .hero :global(.corpo) { width: 280px; }
+  .projeto { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 32px 56px; align-items: start; padding: 88px 0; border-top: 1px solid var(--line); }
+  .tela { display: block; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .tela :global(img) { width: 100%; height: auto; }
+  .marca { height: 26px; width: auto; margin-bottom: 24px; }
+  .projeto h2 { margin-bottom: 16px; }
+  dl { margin: 24px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  dl div { display: grid; grid-template-columns: 88px 1fr; gap: 16px; padding: 11px 0; border-top: 1px solid var(--line); }
+  dt { color: var(--soft); }
+  .cv { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 0 56px; padding: 88px 0 56px; border-top: 1px solid var(--line); }
+  .abre { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.35; letter-spacing: -.01em; margin-bottom: 64px; max-width: 28em; }
+  .empresa, .cv ol, .linha { padding: 26px 0; border-top: 1px solid var(--line); }
+  ol { margin: 0; list-style: none; display: grid; gap: 34px; }
+  .cv li p.soft { max-width: 40em; }
+  .linha { text-wrap: balance; }
+  h4 { margin: 0 0 6px; font: 400 22px/1.3 var(--serif); }
+  .quando { font-size: 15px; color: var(--soft); font-variant-numeric: tabular-nums; }
+  .contato { padding: 88px 0 140px; border-top: 1px solid var(--line); }
+  .email { display: inline-block; margin: 22px 0 28px; font-size: clamp(20px, 4.2vw, 48px); color: var(--red); text-decoration: none; overflow-wrap: anywhere; }
+  .email:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  @media (max-width: 959px) {
+    .hero { grid-template-columns: 1fr; padding: 24px 0 72px; }
+    .hero :global(.personagem) { width: 190px; order: -1; }
+    [data-aponta] { padding-right: 76px; }
+    .projeto, .cv { grid-template-columns: 1fr; padding: 64px 0; }
+    .projeto > div { max-width: 560px; }
+    .abre { margin: 20px 0 40px; }
+    .cv .empresa { padding-bottom: 0; }
+    .cv ol, .linha { border-top: 0; padding-top: 12px; }
+    .contato { padding: 64px 0 96px; }
+  }
+</style>
